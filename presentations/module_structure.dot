@@ -1,0 +1,133 @@
+digraph FINDDR_ModuleStructure {
+    rankdir=LR;
+    fontname="Helvetica";
+    node [shape=rectangle, style="filled", fillcolor="#ffffff", fontname="Helvetica", color="#3b4b63"];
+    edge [color="#546a8b", fontname="Helvetica"];
+
+    subgraph cluster_core {
+        label="core";
+        color="#d6e4ff";
+        core_config [label="config.py"];
+        core_generator [label="generator.py"];
+    }
+
+    subgraph cluster_rag {
+        label="rag";
+        color="#c1f0db";
+
+        subgraph cluster_rag_interfaces {
+            label="interfaces";
+            color="#a5e2d1";
+            rag_base [label="base.py"];
+            rag_vector [label="vector.py"];
+            rag_graph [label="graph.py"];
+            rag_hybrid [label="hybrid.py"];
+            rag_memory [label="memory.py"];
+        }
+
+        subgraph cluster_rag_adapters {
+            label="adapters";
+            color="#fdd7ff";
+            rag_adapter_init [label="__init__.py"];
+            rag_adapter_neo4j [label="neo4j_adapter.py"];
+            rag_adapter_vector [label="vector_adapter.py"];
+            rag_adapter_retrieval [label="retrieval_adapter.py"];
+        }
+
+        rag_factory [label="factory.py"];
+        rag_examples [label="examples/basic_usage.py", style="dashed"];
+    }
+
+    subgraph cluster_models {
+        label="models";
+        color="#f6ffd6";
+        models_init [label="__init__.py"];
+        models_base [label="base.py"];
+        models_financial [label="financial.py"];
+        models_company [label="company.py"];
+    }
+
+    subgraph cluster_qa {
+        label="qa";
+        color="#ffe0f0";
+        qa_init [label="__init__.py"];
+        qa_base [label="base.py"];
+        qa_company [label="company_overview.py"];
+        qa_financial [label="financial_performance.py"];
+        qa_business [label="business_analysis.py"];
+        qa_risk [label="risk_factors.py"];
+        qa_governance [label="corporate_governance.py"];
+        qa_outlook [label="future_outlook.py"];
+    }
+
+    subgraph cluster_utils {
+        label="utils";
+        color="#ffeccc";
+        utils_init [label="__init__.py"];
+        utils_validators [label="validators.py"];
+    }
+
+    config_yaml [label="config.yaml", shape="note", fillcolor="#f0f5ff"];
+
+    external_processing [label="processing.* (planned)\nColumnMapper | DependencyResolver | MetricCalculator", shape="rectangle", style="dashed", color="#9a9a9a", fillcolor="#ffffff"];
+    external_graphrag [label="Graph-RAG package\n(Neo4jStore | HybridGraphStore | RetrievalEngine)", shape="rectangle", style="dashed", color="#9a9a9a", fillcolor="#ffffff"];
+
+    // Core dependencies
+    core_generator -> models_company;
+    core_generator -> models_financial;
+    core_generator -> rag_vector;
+    core_generator -> rag_graph;
+    core_generator -> qa_company;
+    core_generator -> qa_financial;
+    core_generator -> qa_business;
+    core_generator -> qa_risk;
+    core_generator -> qa_governance;
+    core_generator -> qa_outlook;
+    core_generator -> external_processing;
+    core_config -> config_yaml;
+
+    // RAG relationships
+    rag_hybrid -> rag_vector;
+    rag_hybrid -> rag_graph;
+    rag_factory -> rag_adapter_neo4j;
+    rag_factory -> rag_adapter_vector;
+    rag_factory -> rag_adapter_retrieval;
+    rag_factory -> rag_vector;
+    rag_factory -> rag_graph;
+    rag_factory -> rag_hybrid;
+    rag_factory -> external_graphrag;
+    rag_adapter_neo4j -> rag_base;
+    rag_adapter_vector -> rag_base;
+    rag_adapter_retrieval -> external_graphrag;
+    rag_adapter_neo4j -> external_graphrag;
+    rag_adapter_vector -> external_graphrag;
+
+    // Models relationships
+    models_financial -> models_base;
+    models_company -> models_financial;
+
+    // QA relationships
+    qa_company -> qa_base;
+    qa_financial -> qa_base;
+    qa_business -> qa_base;
+    qa_risk -> qa_base;
+    qa_governance -> qa_base;
+    qa_outlook -> qa_base;
+    qa_base -> qa_company [style="dashed"];
+    qa_base -> qa_financial [style="dashed"];
+    qa_base -> qa_business [style="dashed"];
+    qa_base -> qa_risk [style="dashed"];
+    qa_base -> qa_governance [style="dashed"];
+    qa_base -> qa_outlook [style="dashed"];
+
+    // Utils relationships
+    utils_validators -> models_financial;
+
+    // Cross-package relationships
+    rag_vector -> rag_adapter_vector;
+    rag_graph -> rag_adapter_neo4j;
+    rag_hybrid -> rag_adapter_retrieval;
+    qa_base -> rag_vector [style="dotted", label="runtime injection", fontcolor="#6b6b6b"];
+    qa_base -> rag_graph [style="dotted", label="runtime injection", fontcolor="#6b6b6b"];
+    qa_base -> rag_hybrid [style="dotted", label="optional", fontcolor="#6b6b6b"];
+}
