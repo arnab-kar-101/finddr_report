@@ -1,0 +1,336 @@
+# FINDDR System Configuration
+
+# RAG Settings
+rag:
+  # Vector RAG Configuration
+  vector_rag:
+    embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+    chunk_size: 512
+    chunk_overlap: 50
+    similarity_threshold: 0.7
+    max_results: 10
+    cache_enabled: true
+    cache_ttl_seconds: 3600
+  
+  # Graph RAG Configuration  
+  graph_rag:
+    knowledge_graph_uri: "neo4j://localhost:7687"
+    embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+    traversal_depth: 3
+    max_path_length: 5
+    context_window_size: 2048
+    graph_query_timeout: 30
+  
+  # Hybrid RAG Configuration
+  hybrid_rag:
+    multi_document_synthesis:
+      enabled: true
+      years_to_compare: [2022, 2023, 2024]
+      comparison_metrics: ["revenue", "net_income", "assets", "liabilities"]
+    cross_sectional_analysis:
+      enabled: true
+      sections_to_analyze: ["financial_performance", "business_analysis", "risk_factors"]
+
+# Data Model Settings
+data_models:
+  # Financial Data Configuration
+  financial_data:
+    default_currency: "USD"
+    default_multiplier: "Millions"
+    precision_decimal_places: 2
+    validation_rules:
+      balance_sheet:
+        assets_liabilities_equality: true
+        negative_equity_warning: true
+        current_assets_minimum: true
+      income_statement:
+        gross_profit_consistency: true
+        operating_income_consistency: true
+        net_income_consistency: true
+      cash_flow:
+        net_income_match: true
+        depreciation_consistency: true
+  
+  # Date and Time Configuration
+  temporal:
+    fiscal_year_start_month: 1
+    default_fiscal_year: 2024
+    historical_data_range: 5
+
+# Column Mapping Configuration
+column_mapping:
+  # Supported Financial Standards
+  standards:
+    us_gaap:
+      enabled: true
+      priority: 1
+    ifrs:
+      enabled: true
+      priority: 2
+    uk_gaap:
+      enabled: true
+      priority: 3
+    international:
+      enabled: true
+      priority: 4
+  
+  # Fuzzy Matching Settings
+  fuzzy_matching:
+    threshold: 0.8
+    case_insensitive: true
+    substring_containment: true
+    phonetic_matching: false
+    max_candidates: 5
+  
+  # Field Mapping Priority
+  mapping_priority:
+    exact_match: 100
+    case_insensitive: 80
+    fuzzy_match: 60
+    heuristic_detection: 40
+    fallback: 20
+
+# Calculation Engine Configuration
+calculation_engine:
+  # Enabled Financial Ratios
+  enabled_ratios:
+    - gross_margin
+    - operating_margin
+    - net_profit_margin
+    - current_ratio
+    - quick_ratio
+    - debt_to_equity
+    - return_on_equity
+    - return_on_assets
+    - interest_coverage
+    - asset_turnover
+    - free_cash_flow
+    - effective_tax_rate
+    - dividend_payout_ratio
+  
+  # Precision Settings
+  precision:
+    decimal_places: 2
+    rounding_mode: "ROUND_HALF_UP"
+    tolerance: 0.01
+  
+  # Calculation Dependencies
+  dependencies:
+    gross_margin:
+      requires: ["revenue", "cost_of_goods_sold"]
+    operating_margin:
+      requires: ["operating_income", "revenue"]
+    net_profit_margin:
+      requires: ["net_income", "revenue"]
+    current_ratio:
+      requires: ["current_assets", "current_liabilities"]
+    quick_ratio:
+      requires: ["current_assets", "inventories", "current_liabilities"]
+    debt_to_equity:
+      requires: ["total_liabilities", "shareholders_equity"]
+    return_on_equity:
+      requires: ["net_income", "average_equity"]
+    return_on_assets:
+      requires: ["net_income", "average_assets"]
+    interest_coverage:
+      requires: ["operating_income", "interest_expense"]
+    asset_turnover:
+      requires: ["revenue", "average_assets"]
+    free_cash_flow:
+      requires: ["operating_cash_flow", "capital_expenditures"]
+    effective_tax_rate:
+      requires: ["income_tax_expense", "income_before_taxes"]
+    dividend_payout_ratio:
+      requires: ["dividends_paid", "net_income"]
+
+# Report Sections Configuration
+report_sections:
+  # Section Enable/Disable Settings
+  enabled_sections:
+    company_overview: true
+    financial_performance: true
+    business_analysis: true
+    risk_factors: true
+    corporate_governance: true
+    future_outlook: true
+  
+  # Section-Specific Query Strategies
+  query_strategies:
+    company_overview:
+      primary_rag_type: "vector"
+      secondary_rag_type: "graph"
+      vector_weight: 0.6
+      graph_weight: 0.4
+      key_fields:
+        - company_name
+        - headquarters_location
+        - establishment_date
+        - mission_statement
+        - vision_statement
+        - core_values
+    
+    financial_performance:
+      primary_rag_type: "vector"
+      secondary_rag_type: "hybrid"
+      vector_weight: 0.8
+      graph_weight: 0.2
+      key_fields:
+        - revenue
+        - cost_of_goods_sold
+        - operating_expenses
+        - net_income
+        - total_assets
+        - total_liabilities
+        - shareholders_equity
+    
+    business_analysis:
+      primary_rag_type: "graph"
+      secondary_rag_type: "vector"
+      vector_weight: 0.3
+      graph_weight: 0.7
+      key_fields:
+        - profitability_trends
+        - operational_efficiency
+        - financial_risk_indicators
+        - future_outlook
+    
+    risk_factors:
+      primary_rag_type: "graph"
+      secondary_rag_type: "vector"
+      vector_weight: 0.2
+      graph_weight: 0.8
+      key_fields:
+        - market_risks
+        - operational_risks
+        - financial_risks
+        - compliance_risks
+    
+    corporate_governance:
+      primary_rag_type: "vector"
+      secondary_rag_type: "graph"
+      vector_weight: 0.7
+      graph_weight: 0.3
+      key_fields:
+        - board_composition
+        - executive_compensation
+        - internal_controls
+        - risk_management
+    
+    future_outlook:
+      primary_rag_type: "graph"
+      secondary_rag_type: "vector"
+      vector_weight: 0.3
+      graph_weight: 0.7
+      key_fields:
+        - strategic_direction
+        - challenges_and_uncertainties
+        - innovation_plans
+        - market_opportunities
+
+# Output Formats Configuration
+output_formats:
+  json:
+    enabled: true
+    pretty_print: true
+    indent_size: 2
+    include_metadata: true
+    validation_enabled: true
+  
+  markdown:
+    enabled: true
+    include_tables: true
+    include_charts: false
+    table_format: "pipe"
+    section_headers:
+      company_overview: "## Company Overview"
+      financial_performance: "## Financial Performance"
+      business_analysis: "## Business Analysis"
+      risk_factors: "## Risk Factors"
+      corporate_governance: "## Corporate Governance"
+      future_outlook: "## Future Outlook"
+  
+  pdf:
+    enabled: false
+    page_size: "A4"
+    orientation: "portrait"
+    margins:
+      top: 2.54
+      bottom: 2.54
+      left: 2.54
+      right: 2.54
+    font_size: 10
+    include_cover_page: true
+
+# Performance Configuration
+performance:
+  # Caching Settings
+  caching:
+    enabled: true
+    cache_type: "memory"  # memory, redis, database
+    cache_ttl_seconds: 3600
+    max_cache_size: 10000
+    cache_key_prefix: "finddr_"
+    cache_warmup_enabled: true
+  
+  # Parallel Processing Settings
+  parallel_processing:
+    enabled: true
+    max_workers: 4
+    batch_size: 10
+    thread_pool_size: 8
+    async_execution: true
+    queue_size: 100
+  
+  # Memory Management
+  memory:
+    max_memory_mb: 2048
+    garbage_collection_threshold: 1000
+    object_pool_size: 500
+    cleanup_interval_minutes: 30
+  
+  # Query Optimization
+  query_optimization:
+    query_batching:
+      enabled: true
+      batch_size: 5
+      timeout_seconds: 10
+    result_caching:
+      enabled: true
+      cache_size: 1000
+      cache_ttl_minutes: 60
+    duplicate_filtering:
+      enabled: true
+      similarity_threshold: 0.95
+
+# Logging and Monitoring
+logging:
+  level: "INFO"
+  file_path: "./logs/finddr.log"
+  max_file_size_mb: 100
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# Error Handling
+error_handling:
+  retry_attempts: 3
+  retry_delay_seconds: 5
+  exponential_backoff: true
+  fallback_strategies:
+    missing_data:
+      enabled: true
+      default_values:
+        revenue: 0
+        net_income: 0
+        assets: 0
+        liabilities: 0
+    invalid_queries:
+      enabled: true
+      query_reformulation:
+        enabled: true
+        attempts: 3
+    validation_errors:
+      enabled: true
+      partial_processing: true
+      error_reporting:
+        email_notifications: false
+        log_level: "WARNING"

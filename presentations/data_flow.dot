@@ -1,0 +1,121 @@
+digraph FINDDR_DataFlow {
+    rankdir=LR;
+    fontname="Helvetica";
+    node [shape=rectangle, style="filled", fillcolor="#f4f6fb", fontname="Helvetica", color="#516f90"];
+    edge [color="#34495e", fontname="Helvetica"];
+
+    subgraph cluster_inputs {
+        label="Inputs";
+        style="filled";
+        color="#d6e4ff";
+        node [fillcolor="#ffffff"];
+        document_sources [label="Document Sources\n(10-Ks, annual reports, exhibits)"];
+        config_file [label="System Configuration\nconfig.yaml"];
+    }
+
+    subgraph cluster_config {
+        label="Configuration Management";
+        color="#bcc7ff";
+        node [fillcolor="#ffffff"];
+        config_manager [label="Config Loader\ncore.config.Config"];
+    }
+
+    subgraph cluster_graph_rag {
+        label="Graph-RAG Stack (external dependency)";
+        color="#ffd3b5";
+        style="dashed";
+        node [fillcolor="#fff7f0"];
+        graphrag_components [label="Graph-RAG Components\nNeo4jStore | HybridGraphStore\nEmbeddingsClient | RetrievalEngine"];
+    }
+
+    subgraph cluster_adapters {
+        label="Integration Adapters";
+        color="#f7c8ff";
+        node [fillcolor="#ffffff"];
+        neo4j_adapter [label="Neo4jGraphAdapter\nrag/adapters/neo4j_adapter.py"];
+        vector_adapter [label="HybridVectorAdapter\nrag/adapters/vector_adapter.py"];
+        retrieval_adapter [label="GraphRAGRetrievalAdapter\nrag/adapters/retrieval_adapter.py"];
+    }
+
+    subgraph cluster_rag_interfaces {
+        label="RAG Interfaces";
+        color="#a5e2d1";
+        node [fillcolor="#ffffff"];
+        vector_rag [label="VectorRAGInterface\nrag/vector.py"];
+        graph_rag [label="GraphRAGInterface\nrag/graph.py"];
+        hybrid_rag [label="HybridRAGInterface\nrag/hybrid.py"];
+        memory_manager [label="RAGMemory & QueryManager\nrag/memory.py", style="dashed"];
+    }
+
+    subgraph cluster_qa {
+        label="Question Answering Layer";
+        color="#ffd6e7";
+        node [fillcolor="#ffffff"];
+        qa_coordinator [label="ReportQuestionAnswering\nqa/base.py"];
+        qa_company [label="CompanyOverviewQA\nqa/company_overview.py"];
+        qa_financial [label="FinancialPerformanceQA\nqa/financial_performance.py"];
+        qa_business [label="BusinessAnalysisQA\nqa/business_analysis.py"];
+        qa_risk [label="RiskFactorsQA\nqa/risk_factors.py"];
+        qa_governance [label="CorporateGovernanceQA\nqa/corporate_governance.py"];
+        qa_outlook [label="FutureOutlookQA\nqa/future_outlook.py"];
+    }
+
+    subgraph cluster_models {
+        label="Structured Data Models";
+        color="#e0f7b5";
+        node [fillcolor="#ffffff"];
+        models_financial [label="Financial Models\nmodels/financial.py"];
+        models_company [label="Company Composite Models\nmodels/company.py"];
+        validators [label="Validation Utilities\nutils/validators.py"];
+    }
+
+    subgraph cluster_core {
+        label="Core Orchestration";
+        color="#d1d1ff";
+        node [fillcolor="#ffffff"];
+        report_generator [label="ResearchReportGenerator\ncore/generator.py"];
+        processing_services [label="Processing Services\n(ColumnMapper, DependencyResolver,\nMetricCalculator)\nexternal/planned", style="dashed"];
+    }
+
+    report_output [label="Formatted Report\n(JSON / Markdown / PDF)", fillcolor="#ffffff", color="#516f90"];
+
+    // Flow edges
+    config_file -> config_manager -> report_generator;
+    document_sources -> graphrag_components;
+    graphrag_components -> neo4j_adapter;
+    graphrag_components -> vector_adapter;
+    graphrag_components -> retrieval_adapter;
+
+    neo4j_adapter -> graph_rag;
+    vector_adapter -> vector_rag;
+    retrieval_adapter -> hybrid_rag;
+    hybrid_rag -> qa_coordinator [label="hybrid queries", fontcolor="#5e5e5e"];
+    graph_rag -> qa_coordinator [label="graph queries", fontcolor="#5e5e5e"];
+    vector_rag -> qa_coordinator [label="vector queries", fontcolor="#5e5e5e"];
+
+    qa_coordinator -> qa_company;
+    qa_coordinator -> qa_financial;
+    qa_coordinator -> qa_business;
+    qa_coordinator -> qa_risk;
+    qa_coordinator -> qa_governance;
+    qa_coordinator -> qa_outlook;
+
+    qa_company -> models_company;
+    qa_financial -> models_financial;
+    qa_business -> models_company;
+    qa_risk -> models_company;
+    qa_governance -> models_company;
+    qa_outlook -> models_company;
+
+    models_financial -> validators;
+    models_company -> validators;
+    validators -> report_generator [label="consistency checks"];
+
+    models_financial -> report_generator [label="section data"];
+    models_company -> report_generator [label="section data"];
+
+    memory_manager -> qa_coordinator [label="context reuse", style="dashed", fontcolor="#777777"];
+    processing_services -> report_generator [label="future calculations", style="dashed", fontcolor="#777777"];
+
+    report_generator -> report_output;
+}
